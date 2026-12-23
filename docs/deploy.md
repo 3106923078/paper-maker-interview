@@ -58,7 +58,7 @@ docker compose down -v       # 同时删除 MySQL 数据卷（清空所有数据
 | --- | --- | --- |
 | `MYSQL_ROOT_PASSWORD` | `root` | MySQL root 密码 |
 | `MYSQL_DATABASE` | `deepseek_chat` | 自动创建的数据库名 |
-| `MYSQL_PORT` | `3306` | MySQL 映射到宿主机的端口 |
+| `MYSQL_PORT` | `3307` | MySQL 映射到宿主机的端口（默认避开宿主机常见的 3306） |
 | `BACKEND_PORT` | `8000` | 后端映射端口 |
 | `FRONTEND_PORT` | `80` | 前端映射端口（若 80 被占用可改为 8080） |
 | `JWT_SECRET` | `dev-secret-please-change-me` | JWT 签名密钥，生产必须覆盖 |
@@ -86,10 +86,13 @@ docker compose down -v       # 同时删除 MySQL 数据卷（清空所有数据
 # 1) 只启动 MySQL
 docker compose up -d mysql
 
-# 2) 后端（读取 backend/.env 或使用默认 127.0.0.1:3306）
+# 2) 后端：compose 的 MySQL 映射在宿主机 3307（可用 MYSQL_PORT 覆盖），
+#    在 backend/.env 中写入对应 DATABASE_URL（或本机已有 3306 的 MySQL 并建库 deepseek_chat）
 cd backend
 python -m venv .venv && .venv/Scripts/pip install -r requirements.txt   # Windows
 source .venv/bin/activate && pip install -r requirements.txt            # macOS / Linux
+# backend/.env:
+# DATABASE_URL=mysql+pymysql://root:root@127.0.0.1:3307/deepseek_chat?charset=utf8mb4
 uvicorn app.main:app --reload --port 8000
 
 # 3) 前端（Vite 5173，已代理 /api 到 127.0.0.1:8000）
