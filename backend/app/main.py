@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 from app.config import settings
 from app.database import Base, engine
 from app.responses import ChatError, chat_error_handler
-from app.routers import auth
+from app.routers import auth, chat, sessions
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger("deepseek-chat")
@@ -58,6 +58,8 @@ async def validation_handler(_request: Request, exc: RequestValidationError):
 
 
 app.include_router(auth.router)
+app.include_router(sessions.router)
+app.include_router(chat.router)
 
 
 @app.get("/api/health")
